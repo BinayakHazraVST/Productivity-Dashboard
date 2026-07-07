@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Productivity Dashboard</title>
+  <meta name="description" content="A premium single-page productivity dashboard inspired by geometric slate-teal UI aesthetics.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('dashboard-theme') || 'dark';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app-background" class="app-bg"></div>
+
+  <div class="dashboard-wrapper">
+    
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <span class="brand-name">Productivity</span>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <button class="nav-item active" data-target="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-target="todo">
+          <i data-lucide="check-square"></i>
+          <span>Task List</span>
+        </button>
+        <button class="nav-item" data-target="planner">
+          <i data-lucide="calendar"></i>
+          <span>Daily Planner</span>
+        </button>
+        <button class="nav-item" data-target="goals">
+          <i data-lucide="target"></i>
+          <span>Daily Goals</span>
+        </button>
+        <button class="nav-item" data-target="pomodoro">
+          <i data-lucide="timer"></i>
+          <span>Pomodoro</span>
+        </button>
+        <button class="nav-item" data-target="quotes">
+          <i data-lucide="quote"></i>
+          <span>Daily Quotes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      
+      <header class="content-header">
+        <div class="header-title-area">
+          <h1 id="main-view-title" class="main-title">Dashboard</h1>
+        </div>
+        
+        <div class="header-widgets">
+          <div id="widget-date-time" class="widget-card clock-widget">
+            <span id="live-time" class="time-text">00:00:00 AM</span>
+            <span id="live-date" class="date-text">Loading Date...</span>
+          </div>
+
+          <div id="widget-weather" class="widget-card weather-widget">
+            <div class="weather-icon-container">
+              <span id="weather-icon">
+                <i data-lucide="cloud-sun"></i>
+              </span>
+            </div>
+            <div class="weather-info">
+              <div class="weather-primary">
+                <span id="weather-temp">--°C</span>
+                <span id="weather-desc">Loading...</span>
+              </div>
+              <span id="weather-details" class="weather-subtext">Locating...</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="view-viewport">
+        
+        <section id="view-dashboard" class="view-panel">
+          <div class="dashboard-layout">
+            <div class="dashboard-main-col">
+              
+              <div class="welcome-banner">
+                <div class="welcome-text">
+                  <h2>Welcome back!</h2>
+                  <p>Here is your productivity overview for today. Stay focused and make it count.</p>
+                </div>
+              </div>
+
+              <div class="widgets-subgrid">
+                
+                <div class="dashboard-card progress-gauge-card">
+                  <h3 class="card-header-title">Goals Progress</h3>
+                  
+                  <div class="circular-progress-container">
+                    <div class="progress-ring-box">
+                      <svg width="130" height="130" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" class="ring-bg"></circle>
+                        <circle cx="60" cy="60" r="50" class="ring-fill" id="goals-ring-fill" stroke-dasharray="314.159" stroke-dashoffset="314.159"></circle>
+                      </svg>
+                      <span id="goals-percentage-text" class="ring-percentage">0%</span>
+                    </div>
+                    
+                    <div class="gauge-details">
+                      <div class="gauge-stat-item">
+                        <span class="stat-dot green"></span>
+                        <span class="stat-label">Completed</span>
+                        <strong id="gauge-completed-count" class="stat-val">0</strong>
+                      </div>
+                      <div class="gauge-stat-item">
+                        <span class="stat-dot blue"></span>
+                        <span class="stat-label">Total Goals</span>
+                        <strong id="gauge-total-count" class="stat-val">0</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dashboard-card planner-sneak-card">
+                  <h3 class="card-header-title">Planner Preview</h3>
+                  <div class="sneak-planner-content" id="planner-sneak-peek">
+                  </div>
+                  <button class="card-action-link" onclick="document.querySelector('[data-target=\'planner\']').click();">
+                    Open Full Planner <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+                
+              </div>
+            </div>
+
+            <div class="dashboard-side-col">
+              <div class="side-tasks-panel">
+                <div class="side-tasks-header">
+                  <h3>Tasks For Today</h3>
+                  <span id="side-tasks-badge" class="badge">0 active</span>
+                </div>
+                
+                <div class="side-tasks-container" id="side-tasks-list">
+                </div>
+                
+                <button class="card-action-link full-width-btn" onclick="document.querySelector('[data-target=\'todo\']').click();">
+                  Manage Tasks <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-todo" class="view-panel hidden">
+          <div class="todo-manager">
+            <form id="todo-form" class="input-form-row">
+              <div class="input-icon-wrapper">
+                <i data-lucide="check-square" class="input-icon"></i>
+                <input type="text" id="todo-input" class="app-input" placeholder="What needs to be done?" required autocomplete="off">
+              </div>
+              <button type="submit" class="primary-btn">
+                <i data-lucide="plus"></i> Add Task
+              </button>
+            </form>
+
+            <div class="todo-filters-bar">
+              <div class="filters-left">
+                <button id="filter-all" class="filter-tab active">All</button>
+                <button id="filter-important" class="filter-tab">
+                  <i data-lucide="star"></i> Important
+                </button>
+                <button id="filter-completed" class="filter-tab">
+                  <i data-lucide="check"></i> Completed
+                </button>
+              </div>
+              <span id="todo-summary-count" class="summary-count">0 active tasks</span>
+            </div>
+
+            <ul id="todo-list" class="task-list-container">
+            </ul>
+          </div>
+        </section>
+
+        <section id="view-planner" class="view-panel hidden">
+          <div class="planner-manager">
+            <div class="planner-instructions">
+              <i data-lucide="info"></i>
+              <span>Click on any time slot to schedule a plan. Entries autosave on typing.</span>
+            </div>
+            <div id="planner-slots" class="planner-rows-list">
+            </div>
+          </div>
+        </section>
+
+        <section id="view-goals" class="view-panel hidden">
+          <div class="goals-manager">
+            
+            <div class="goals-progress-panel">
+              <div class="goals-progress-info">
+                <span>Daily Milestone Tracker</span>
+                <span id="goals-progress-pct-lbl">0 of 0 completed</span>
+              </div>
+              <div class="progress-bar-track">
+                <div id="goals-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <form id="goals-form" class="input-form-row">
+              <div class="input-icon-wrapper">
+                <i data-lucide="target" class="input-icon"></i>
+                <input type="text" id="goal-input" class="app-input" placeholder="Set a key goal for today..." required autocomplete="off">
+              </div>
+              <button type="submit" class="primary-btn">
+                <i data-lucide="plus"></i> Add Goal
+              </button>
+            </form>
+
+            <ul id="goals-list" class="goals-list-container">
+            </ul>
+          </div>
+        </section>
+
+        <section id="view-pomodoro" class="view-panel hidden">
+          <div class="pomodoro-manager">
+            <div class="pomodoro-wrapper-box">
+              <div class="pomodoro-timer-circle">
+                <span id="pomodoro-session" class="pomodoro-state-label">Work Session</span>
+                <span id="pomodoro-time" class="pomodoro-digits">25:00</span>
+              </div>
+
+              <div class="pomodoro-controls">
+                <button id="pomodoro-start" class="timer-btn btn-play" aria-label="Start Timer">
+                  <i data-lucide="play"></i> Start
+                </button>
+                <button id="pomodoro-pause" class="timer-btn btn-pause" disabled aria-label="Pause Timer">
+                  <i data-lucide="pause"></i> Pause
+                </button>
+                <button id="pomodoro-reset" class="timer-btn btn-reset" aria-label="Reset Timer">
+                  <i data-lucide="rotate-ccw"></i> Reset
+                </button>
+              </div>
+
+              <div class="pomodoro-settings-panel">
+                <div class="select-field">
+                  <label for="work-duration">Work Period:</label>
+                  <select id="work-duration" class="custom-select">
+                    <option value="15">15 Minutes</option>
+                    <option value="25" selected>25 Minutes</option>
+                    <option value="30">30 Minutes</option>
+                    <option value="45">45 Minutes</option>
+                  </select>
+                </div>
+                <div class="select-field">
+                  <label for="break-duration">Break Period:</label>
+                  <select id="break-duration" class="custom-select">
+                    <option value="5" selected>5 Minutes</option>
+                    <option value="10">10 Minutes</option>
+                    <option value="15">15 Minutes</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-quotes" class="view-panel hidden">
+          <div class="quotes-manager">
+            <div class="quote-display-card">
+              <div id="quote-loader" class="quote-spinner hidden"></div>
+              <blockquote class="quote-content-wrapper">
+                <p id="quote-text" class="quote-body-text">"The only way to do great work is to love what you do."</p>
+                <cite id="quote-author" class="quote-author-label">— Steve Jobs</cite>
+              </blockquote>
+            </div>
+            
+            <button id="new-quote-btn" class="primary-btn center-btn">
+              <i data-lucide="sparkles"></i> Get Another Quote
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
